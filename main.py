@@ -56,6 +56,15 @@ def main() -> int:
 
     ventana = MainWindow(db)
     ventana.show()
+
+    try:
+        from utils.backup import backup_automatico, notificar_tray
+        ruta = backup_automatico()
+        if ruta is not None:
+            notificar_tray(ventana, f"Backup creado: {ruta.name}")
+    except Exception:
+        pass  # backup nunca debe impedir el arranque
+
     return app.exec()
 
 

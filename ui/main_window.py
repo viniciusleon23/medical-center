@@ -16,6 +16,7 @@ from db.manager import DatabaseManager
 from ui.dashboard import Dashboard
 from ui.paciente_expediente import PacienteExpediente
 from ui.pacientes_lista import PacientesLista
+from ui.reportes import Reportes
 from ui.sidebar import Sidebar
 
 
@@ -78,12 +79,17 @@ class MainWindow(QMainWindow):
         self.expediente_widget.volver_solicitado.connect(self._volver_a_pacientes)
         self._registrar("expediente", self.expediente_widget)
 
-        # Placeholders restantes (se sustituyen en Bloque F)
+        # Reportes (Bloque F)
+        self.reportes_widget = Reportes(self.db)
+        self._registrar("reportes", self.reportes_widget)
+
+        # Las secciones "antecedentes", "subsecuencias" y "recetas" del sidebar
+        # son atajos: redirigen a la pantalla de pacientes (donde se gestionan
+        # vía expediente). Mantenemos placeholders por si en una v2 se separan.
         for clave, titulo in (
             ("antecedentes", "Antecedentes"),
             ("subsecuencias", "Subsecuencias"),
             ("recetas", "Recetas"),
-            ("reportes", "Reportes"),
         ):
             self._registrar(clave, _Placeholder(titulo))
 
@@ -109,6 +115,8 @@ class MainWindow(QMainWindow):
             self.pacientes_widget.recargar()
         elif clave == "inicio" and hasattr(self, "dashboard_widget"):
             self.dashboard_widget.recargar()
+        elif clave == "reportes" and hasattr(self, "reportes_widget"):
+            self.reportes_widget.recargar()
 
     def mostrar_expediente(self, paciente_id: int) -> None:
         self.expediente_widget.set_paciente(paciente_id)
