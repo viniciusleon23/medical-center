@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# Build artifacts
+build/
+dist/
+*.spec.bak
+
+# Datos del consultorio (locales, no versionar)
+datos/consultorio.db
+datos/consultorio.db-journal
+datos/consultorio.db-wal
+datos/consultorio.db-shm
+datos/estudios/
+datos/recetas/
+backups/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
