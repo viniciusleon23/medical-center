@@ -13,6 +13,8 @@ from PyQt6.QtWidgets import (
 )
 
 from db.manager import DatabaseManager
+from ui.paciente_expediente import PacienteExpediente
+from ui.pacientes_lista import PacientesLista
 from ui.sidebar import Sidebar
 
 
@@ -61,10 +63,18 @@ class MainWindow(QMainWindow):
         self.cambiar_pantalla("inicio")
 
     def _registrar_panes(self) -> None:
-        # Bloque B: placeholders. Se reemplazan en bloques C-F.
+        # Pacientes (Bloque C)
+        self.pacientes_widget = PacientesLista(self.db)
+        self.pacientes_widget.expediente_solicitado.connect(self.mostrar_expediente)
+        self._registrar("pacientes", self.pacientes_widget)
+
+        self.expediente_widget = PacienteExpediente(self.db)
+        self.expediente_widget.volver_solicitado.connect(self._volver_a_pacientes)
+        self._registrar("expediente", self.expediente_widget)
+
+        # Placeholders restantes (se sustituyen en bloques D-F)
         for clave, titulo in (
             ("inicio", "Inicio"),
-            ("pacientes", "Pacientes"),
             ("antecedentes", "Antecedentes"),
             ("subsecuencias", "Subsecuencias"),
             ("recetas", "Recetas"),
@@ -87,4 +97,15 @@ class MainWindow(QMainWindow):
         if widget is None:
             return
         self.stack.setCurrentWidget(widget)
-        self.sidebar.seleccionar(clave)
+        # "expediente" no está en el sidebar; no actualices selección.
+        if clave != "expediente":
+            self.sidebar.seleccionar(clave)
+        if clave == "pacientes" and hasattr(self, "pacientes_widget"):
+            self.pacientes_widget.recargar()
+
+    def mostrar_expediente(self, paciente_id: int) -> None:
+        self.expediente_widget.set_paciente(paciente_id)
+        self.cambiar_pantalla("expediente")
+
+    def _volver_a_pacientes(self) -> None:
+        self.cambiar_pantalla("pacientes")
